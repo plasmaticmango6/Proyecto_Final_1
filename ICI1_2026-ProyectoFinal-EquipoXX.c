@@ -36,6 +36,24 @@ git pull*/
 #include <locale.h>
 // #include <windows.h>
 
+// colores y limpiar pantalla
+#define LIMPIAR_PANTALLA printf("\033[2J\033[H")
+#define AMARILLO "\033[1;33m"
+#define CYAN "\x1B[36m"
+#define AZUL "\x1B[34m"
+#define VERDE "\033[1;32m"
+#define ROJO "\033[1;31m"
+#define NARANJA "\x1B[38;2;255;128;0m"
+#define REINICIAR_COLOR "\033[0m"
+
+void gotoxy(int x, int y)
+{
+    if (x < 1 || y < 1)
+        return;
+
+    printf("\033[%d;%dH", y, x);
+}
+
 int generarNombre(char resultado[], size_t capacidadResultado, const char nombres[][30], size_t cantidadNombres, const char apellidos[][30], size_t cantidadApellidos)
 {
     if (cantidadNombres == 0 || cantidadApellidos == 0 || capacidadResultado == 0)
@@ -55,7 +73,7 @@ int generarTrabajador(const char nombres[][30], size_t cantidadNombres, const ch
     {
         if (!generarNombre(trabajadores[i], sizeof(trabajadores[i]), nombres, cantidadNombres, apellidos, cantidadApellidos))
         {
-            fprintf(stderr, "No se pudo generar el nombre del trabajador.\n");
+            fprintf(stderr, ROJO "No se pudo generar el nombre del trabajador.\n" REINICIAR_COLOR);
             return 1;
         }
 
@@ -70,24 +88,24 @@ void mostrarUnTrabajador(const char trabajadores[][70], const int claves[], cons
 {
     if (posicionTrabajador >= cantidadTrabajadores)
     {
-        printf("La posicion del trabajador no es valida.\n");
+        printf(ROJO "La posicion del trabajador no es valida.\n" REINICIAR_COLOR);
         return;
     }
 
-    printf("\nTrabajador: %s\n", trabajadores[posicionTrabajador]);
-    printf("Salario: $%.2f\n", salarios[posicionTrabajador]);
-    printf("Clave / ID: %d\n", claves[posicionTrabajador]);
+    printf(VERDE "\nTrabajador: " AZUL "%s\n", trabajadores[posicionTrabajador]);
+    printf(NARANJA "Salario: " AZUL "$%.2f\n", salarios[posicionTrabajador]);
+    printf(NARANJA "Clave / ID: " AZUL "%d\n" REINICIAR_COLOR, claves[posicionTrabajador]);
 }
 
 int buscarRegistro(const char trabajadores[][70], const int claves[], const float salarios[], size_t cantidadTrabajadores)
 {
     char tipoBusqueda;
     int trabajadorSeleccionado = -1;
-    printf("\n--Búsqueda de trabajador--\n");
-    printf("Buscar por nombre (N) o por clave (C): ");
+    printf(CYAN "\n--Búsqueda de trabajador--\n" REINICIAR_COLOR);
+    printf(AMARILLO "Buscar por nombre (N) o por clave (C): " REINICIAR_COLOR);
     if (scanf(" %c", &tipoBusqueda) != 1)
     {
-        printf("No se pudo leer el tipo de busqueda.\n");
+        printf(ROJO "No se pudo leer el tipo de busqueda.\n" REINICIAR_COLOR);
         return -1;
     }
 
@@ -100,10 +118,10 @@ int buscarRegistro(const char trabajadores[][70], const int claves[], const floa
     if (tipoBusqueda == 'N' || tipoBusqueda == 'n')
     {
         char nombreBuscado[70];
-        printf("Ingrese el nombre completo: ");
+        printf(AMARILLO "Ingrese el nombre completo: " REINICIAR_COLOR);
         if (fgets(nombreBuscado, sizeof(nombreBuscado), stdin) == NULL)
         {
-            printf("No se pudo leer el nombre.\n");
+            printf(ROJO "No se pudo leer el nombre.\n" REINICIAR_COLOR);
             return -1;
         }
         nombreBuscado[strcspn(nombreBuscado, "\n")] = '\0';
@@ -121,10 +139,10 @@ int buscarRegistro(const char trabajadores[][70], const int claves[], const floa
     else if (tipoBusqueda == 'C' || tipoBusqueda == 'c')
     {
         int claveBuscada;
-        printf("Ingrese la clave: ");
+        printf(AMARILLO "Ingrese la clave: " REINICIAR_COLOR);
         if (scanf("%d", &claveBuscada) != 1)
         {
-            printf("No se pudo leer la clave.\n");
+            printf(ROJO "No se pudo leer la clave.\n" REINICIAR_COLOR);
             return -1;
         }
 
@@ -140,13 +158,13 @@ int buscarRegistro(const char trabajadores[][70], const int claves[], const floa
     }
     else
     {
-        printf("Opcion de busqueda no valida.\n");
+        printf(ROJO "Opcion de busqueda no valida.\n" REINICIAR_COLOR);
         return -1;
     }
 
     if (coincidencias == 0)
     {
-        printf("No se encontro ningun trabajador con ese dato.\n");
+        printf(ROJO "No se encontro ningun trabajador con ese dato.\n" REINICIAR_COLOR);
     }
     return trabajadorSeleccionado;
 }
@@ -157,21 +175,21 @@ void controlTrabajador(char trabajadores[][70], int claves[], float salarios[], 
     {
         if (indiceTrabajador < 0 || (size_t)indiceTrabajador >= cantidadTrabajadores)
         {
-            printf("La posicion disponible no es valida.\n");
+            printf(ROJO "La posicion disponible no es valida.\n" REINICIAR_COLOR);
             return;
         }
 
-        printf("\n--Insertar un nuevo trabajador--\n");
+        printf(CYAN "\n--Insertar un nuevo trabajador--\n" REINICIAR_COLOR);
         int caracter;
         while ((caracter = getchar()) != '\n' && caracter != EOF)
         {
         }
 
         char nombreNuevo[70];
-        printf("Ingrese el nombre completo: ");
+        printf(AMARILLO "Ingrese el nombre completo: " REINICIAR_COLOR);
         if (fgets(nombreNuevo, sizeof(nombreNuevo), stdin) == NULL)
         {
-            printf("No se pudo leer el nombre.\n");
+            printf(ROJO "No se pudo leer el nombre.\n" REINICIAR_COLOR);
             return;
         }
 
@@ -188,36 +206,36 @@ void controlTrabajador(char trabajadores[][70], int claves[], float salarios[], 
                 while ((caracter = getchar()) != '\n' && caracter != EOF)
                 {
                 }
-                printf("El nombre ingresado es demasiado largo.\n");
+                printf(ROJO "El nombre ingresado es demasiado largo.\n" REINICIAR_COLOR);
                 return;
             }
         }
 
         if (nombreNuevo[0] == '\0' || strcmp(nombreNuevo, "-") == 0)
         {
-            printf("Ingrese un nombre valido.\n");
+            printf(ROJO "Ingrese un nombre valido.\n" REINICIAR_COLOR);
             return;
         }
 
         int claveNueva;
-        printf("Ingrese la clave: ");
+        printf(AMARILLO "Ingrese la clave: " REINICIAR_COLOR);
         if (scanf("%d", &claveNueva) != 1)
         {
             while ((caracter = getchar()) != '\n' && caracter != EOF)
             {
             }
-            printf("No se pudo leer la clave.\n");
+            printf(ROJO "No se pudo leer la clave.\n" REINICIAR_COLOR);
             return;
         }
 
         float salarioNuevo;
-        printf("Ingrese el salario: ");
+        printf(AMARILLO "Ingrese el salario: " REINICIAR_COLOR);
         if (scanf("%f", &salarioNuevo) != 1)
         {
             while ((caracter = getchar()) != '\n' && caracter != EOF)
             {
             }
-            printf("No se pudo leer el salario.\n");
+            printf(ROJO "No se pudo leer el salario.\n" REINICIAR_COLOR);
             return;
         }
 
@@ -225,13 +243,13 @@ void controlTrabajador(char trabajadores[][70], int claves[], float salarios[], 
         claves[indiceTrabajador] = claveNueva;
         salarios[indiceTrabajador] = salarioNuevo;
 
-        printf("Trabajador agregado correctamente.\n");
+        printf(VERDE "Trabajador agregado correctamente.\n" REINICIAR_COLOR);
     }
     else if (opMenu == 'D' || opMenu == 'd')
     {
         if (indiceTrabajador < 0 || (size_t)indiceTrabajador >= cantidadTrabajadores || strcmp(trabajadores[indiceTrabajador], "-") == 0)
         {
-            printf("No se selecciono un trabajador valido para eliminar.\n");
+            printf(ROJO "No se selecciono un trabajador valido para eliminar.\n" REINICIAR_COLOR);
             return;
         }
 
@@ -239,26 +257,25 @@ void controlTrabajador(char trabajadores[][70], int claves[], float salarios[], 
         trabajadores[indiceTrabajador][1] = '\0';
         claves[indiceTrabajador] = 0;
         salarios[indiceTrabajador] = 0.0f;
-        printf("\n--Eliminar un trabajador--\n");
-        printf("Trabajador eliminado correctamente.\n");
+        printf(CYAN "\n--Eliminar un trabajador--\n" REINICIAR_COLOR);
+        printf(VERDE "Trabajador eliminado correctamente.\n" REINICIAR_COLOR);
     }
     else if (opMenu == 'E' || opMenu == 'e')
     {
         if (indiceTrabajador < 0 || (size_t)indiceTrabajador >= cantidadTrabajadores ||
             strcmp(trabajadores[indiceTrabajador], "-") == 0)
         {
-            printf("No se selecciono un trabajador valido para modificar.\n");
+            printf(ROJO "No se selecciono un trabajador valido para modificar.\n" REINICIAR_COLOR);
             return;
         }
 
-        printf("\n--Modificar un trabajador--\n");
+        printf(CYAN "\n--Modificar un trabajador--\n" REINICIAR_COLOR);
         int caracter;
         char mod;
-        printf("\n¿ Que desea modificar ?\n");
-        printf("Nombre (N)\nClave(C)\nSalario(S)");
+        printf(AMARILLO "\n¿ Que desea modificar ?\nNombre (N)\nClave(C)\nSalario(S)\nOpcion: " REINICIAR_COLOR);
         if (scanf(" %c", &mod) != 1)
         {
-            printf("No se pudo leer la opcion de modificacion.\n");
+            printf(ROJO "No se pudo leer la opcion de modificacion.\n" REINICIAR_COLOR);
             return;
         }
 
@@ -273,10 +290,10 @@ void controlTrabajador(char trabajadores[][70], int claves[], float salarios[], 
             }
 
             char nombreNuevo[70];
-            printf("Ingrese el nuevo nombre: ");
+            printf(AMARILLO "Ingrese el nuevo nombre: " REINICIAR_COLOR);
             if (fgets(nombreNuevo, sizeof(nombreNuevo), stdin) == NULL)
             {
-                printf("No se pudo leer el nombre.\n");
+                printf(ROJO "No se pudo leer el nombre.\n" REINICIAR_COLOR);
                 return;
             }
 
@@ -293,14 +310,14 @@ void controlTrabajador(char trabajadores[][70], int claves[], float salarios[], 
                     while ((caracter = getchar()) != '\n' && caracter != EOF)
                     {
                     }
-                    printf("El nombre ingresado es demasiado largo.\n");
+                    printf(ROJO "El nombre ingresado es demasiado largo.\n" REINICIAR_COLOR);
                     return;
                 }
             }
 
             if (nombreNuevo[0] == '\0' || strcmp(nombreNuevo, "-") == 0)
             {
-                printf("Ingrese un nombre valido.\n");
+                printf(ROJO "Ingrese un nombre valido.\n" REINICIAR_COLOR);
                 return;
             }
             strcpy(trabajadores[indiceTrabajador], nombreNuevo);
@@ -311,15 +328,27 @@ void controlTrabajador(char trabajadores[][70], int claves[], float salarios[], 
         case 'c':
         {
             int claveNueva;
-            printf("Ingrese la clave: ");
+            printf(AMARILLO "Ingrese la clave: " REINICIAR_COLOR);
             if (scanf("%d", &claveNueva) != 1)
             {
                 while ((caracter = getchar()) != '\n' && caracter != EOF)
                 {
                 }
-                printf("No se pudo leer la clave.\n");
+                printf(ROJO "No se pudo leer la clave.\n" REINICIAR_COLOR);
                 return;
             }
+
+            for (size_t i = 0; i < cantidadTrabajadores; i++)
+            {
+                if (i != (size_t)indiceTrabajador &&
+                    strcmp(trabajadores[i], "-") != 0 &&
+                    claves[i] == claveNueva)
+                {
+                    printf(ROJO "La clave ya esta registrada para otro trabajador.\n" REINICIAR_COLOR);
+                    return;
+                }
+            }
+
             claves[indiceTrabajador] = claveNueva;
             modificacionRealizada = 1;
             break;
@@ -328,13 +357,13 @@ void controlTrabajador(char trabajadores[][70], int claves[], float salarios[], 
         case 's':
         {
             float salarioNuevo;
-            printf("Ingrese el salario: ");
+            printf(AMARILLO "Ingrese el salario: " REINICIAR_COLOR);
             if (scanf("%f", &salarioNuevo) != 1)
             {
                 while ((caracter = getchar()) != '\n' && caracter != EOF)
                 {
                 }
-                printf("No se pudo leer el salario.\n");
+                printf(ROJO "No se pudo leer el salario.\n" REINICIAR_COLOR);
                 return;
             }
             salarios[indiceTrabajador] = salarioNuevo;
@@ -342,32 +371,32 @@ void controlTrabajador(char trabajadores[][70], int claves[], float salarios[], 
             break;
         }
         default:
-            printf("Opcion de modificacion no valida.\n");
+            printf(ROJO "Opcion de modificacion no valida.\n" REINICIAR_COLOR);
             return;
         }
 
         if (modificacionRealizada)
         {
-            printf("Trabajador modificado correctamente.\n");
+            printf(VERDE "Trabajador modificado correctamente.\n" REINICIAR_COLOR);
         }
     }
     else
-        printf("Opcion de control no valida.\n");
+        printf(ROJO "Opcion de control no valida.\n" REINICIAR_COLOR);
 }
 
-void mostrarMenu()
+void mostrarMenu(void)
 {
-    printf("\n--------------------------\n");
+    printf(AMARILLO "\n--------------------------\n");
     printf("A) Mostrar Trabajadores\n");
     printf("B) Buscar un Registro\n");
     printf("C) Insertar nuevo Registro\n");
     printf("D) Eliminar un Registro\n");
     printf("E) Modificar un Registro\n");
     printf("F) Salir\n");
-    printf("--------------------------\n");
+    printf("--------------------------\n" REINICIAR_COLOR);
 }
 
-int main()
+int main(void)
 {
     setlocale(LC_ALL, ""); // para MAC o VS
     // SetConsoleOutputCP(65001); // para embarcadero
@@ -388,11 +417,13 @@ int main()
     if (generarTrabajador(nombres, sizeof(nombres) / sizeof(nombres[0]), apellidos, sizeof(apellidos) / sizeof(apellidos[0]), trabajadores, claves, salarios) != 0)
         return 1;
 
-    printf("--CONTROL DEL SISTEMA--");
+    LIMPIAR_PANTALLA;
+    gotoxy(1, 2);
+    printf(CYAN "--CONTROL DEL SISTEMA--" REINICIAR_COLOR);
     do
     {
         mostrarMenu();
-        printf("\nIngrese una opcion: ");
+        printf(AMARILLO "\nIngrese una opcion: " REINICIAR_COLOR);
         scanf(" %c", &opcionMenu);
         switch (opcionMenu)
         {
@@ -401,9 +432,9 @@ int main()
         {
             for (size_t i = 0; i < 10; i++)
             {
-                printf("\nTrabajador %zu: %s\n", i + 1, trabajadores[i]);
-                printf("Salario: $%.2f\n", salarios[i]);
-                printf("Clave / ID: %d\n", claves[i]);
+                printf(VERDE "\nTrabajador %zu: " AZUL "%s\n", i + 1, trabajadores[i]);
+                printf(NARANJA "Salario: " AZUL "$%.2f\n", salarios[i]);
+                printf(NARANJA "Clave / ID: " AZUL "%d\n" REINICIAR_COLOR, claves[i]);
             }
             break;
         }
@@ -427,7 +458,7 @@ int main()
             }
             if (trabajador == -1)
             {
-                printf("No se puede agregar un trabajador: todos los espacios estan ocupados.\n");
+                printf(ROJO "No se puede agregar un trabajador: todos los espacios estan ocupados.\n" REINICIAR_COLOR);
             }
             else
             {
@@ -452,7 +483,7 @@ int main()
         case 'F':
         case 'f':
         {
-            printf("Has salido del programa");
+            printf(VERDE "Has salido del programa" REINICIAR_COLOR);
             break;
         }
         default:
