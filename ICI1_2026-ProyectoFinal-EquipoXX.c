@@ -59,7 +59,7 @@ int generarTrabajador(const char nombres[][30], size_t cantidadNombres, const ch
             return 1;
         }
 
-        salarios[i] = (float)(rand() % 20000 + 5000);
+        salarios[i] = (float)(rand() % 15000 + 5000);
         claves[i] = rand() % 9000 + 1000;
     }
 
@@ -79,14 +79,16 @@ void mostrarUnTrabajador(const char trabajadores[][70], const int claves[], cons
     printf("Clave / ID: %d\n", claves[posicionTrabajador]);
 }
 
-void buscarRegistro(const char trabajadores[][70], const int claves[], const float salarios[], size_t cantidadTrabajadores)
+int buscarRegistro(const char trabajadores[][70], const int claves[], const float salarios[], size_t cantidadTrabajadores)
 {
     char tipoBusqueda;
+    int trabajadorSeleccionado = -1;
+    printf("\n--Búsqueda de trabajador--\n");
     printf("Buscar por nombre (N) o por clave (C): ");
     if (scanf(" %c", &tipoBusqueda) != 1)
     {
         printf("No se pudo leer el tipo de busqueda.\n");
-        return;
+        return -1;
     }
 
     int caracter;
@@ -102,15 +104,16 @@ void buscarRegistro(const char trabajadores[][70], const int claves[], const flo
         if (fgets(nombreBuscado, sizeof(nombreBuscado), stdin) == NULL)
         {
             printf("No se pudo leer el nombre.\n");
-            return;
+            return -1;
         }
         nombreBuscado[strcspn(nombreBuscado, "\n")] = '\0';
 
         for (size_t i = 0; i < cantidadTrabajadores; i++)
         {
-            if (strcmp(trabajadores[i], nombreBuscado) == 0)
+            if (strcmp(trabajadores[i], "-") != 0 && strcmp(trabajadores[i], nombreBuscado) == 0)
             {
                 mostrarUnTrabajador(trabajadores, claves, salarios, cantidadTrabajadores, i);
+                trabajadorSeleccionado = i;
                 coincidencias++;
             }
         }
@@ -119,18 +122,18 @@ void buscarRegistro(const char trabajadores[][70], const int claves[], const flo
     {
         int claveBuscada;
         printf("Ingrese la clave: ");
-        scanf("%d", &claveBuscada);
-        if (claveBuscada == NULL)
+        if (scanf("%d", &claveBuscada) != 1)
         {
             printf("No se pudo leer la clave.\n");
-            return;
+            return -1;
         }
 
         for (size_t i = 0; i < cantidadTrabajadores; i++)
         {
-            if (claves[i] == claveBuscada)
+            if (strcmp(trabajadores[i], "-") != 0 && claves[i] == claveBuscada)
             {
                 mostrarUnTrabajador(trabajadores, claves, salarios, cantidadTrabajadores, i);
+                trabajadorSeleccionado = i;
                 coincidencias++;
             }
         }
@@ -138,13 +141,218 @@ void buscarRegistro(const char trabajadores[][70], const int claves[], const flo
     else
     {
         printf("Opcion de busqueda no valida.\n");
-        return;
+        return -1;
     }
 
     if (coincidencias == 0)
     {
         printf("No se encontro ningun trabajador con ese dato.\n");
     }
+    return trabajadorSeleccionado;
+}
+
+void controlTrabajador(char trabajadores[][70], int claves[], float salarios[], size_t cantidadTrabajadores, int indiceTrabajador, char opMenu)
+{
+    if (opMenu == 'C' || opMenu == 'c')
+    {
+        if (indiceTrabajador < 0 || (size_t)indiceTrabajador >= cantidadTrabajadores)
+        {
+            printf("La posicion disponible no es valida.\n");
+            return;
+        }
+
+        printf("\n--Insertar un nuevo trabajador--\n");
+        int caracter;
+        while ((caracter = getchar()) != '\n' && caracter != EOF)
+        {
+        }
+
+        char nombreNuevo[70];
+        printf("Ingrese el nombre completo: ");
+        if (fgets(nombreNuevo, sizeof(nombreNuevo), stdin) == NULL)
+        {
+            printf("No se pudo leer el nombre.\n");
+            return;
+        }
+
+        size_t longitudNombre = strcspn(nombreNuevo, "\n");
+        if (nombreNuevo[longitudNombre] == '\n')
+        {
+            nombreNuevo[longitudNombre] = '\0';
+        }
+        else
+        {
+            int caracterSiguiente = getchar();
+            if (caracterSiguiente != '\n' && caracterSiguiente != EOF)
+            {
+                while ((caracter = getchar()) != '\n' && caracter != EOF)
+                {
+                }
+                printf("El nombre ingresado es demasiado largo.\n");
+                return;
+            }
+        }
+
+        if (nombreNuevo[0] == '\0' || strcmp(nombreNuevo, "-") == 0)
+        {
+            printf("Ingrese un nombre valido.\n");
+            return;
+        }
+
+        int claveNueva;
+        printf("Ingrese la clave: ");
+        if (scanf("%d", &claveNueva) != 1)
+        {
+            while ((caracter = getchar()) != '\n' && caracter != EOF)
+            {
+            }
+            printf("No se pudo leer la clave.\n");
+            return;
+        }
+
+        float salarioNuevo;
+        printf("Ingrese el salario: ");
+        if (scanf("%f", &salarioNuevo) != 1)
+        {
+            while ((caracter = getchar()) != '\n' && caracter != EOF)
+            {
+            }
+            printf("No se pudo leer el salario.\n");
+            return;
+        }
+
+        strcpy(trabajadores[indiceTrabajador], nombreNuevo);
+        claves[indiceTrabajador] = claveNueva;
+        salarios[indiceTrabajador] = salarioNuevo;
+
+        printf("Trabajador agregado correctamente.\n");
+    }
+    else if (opMenu == 'D' || opMenu == 'd')
+    {
+        if (indiceTrabajador < 0 || (size_t)indiceTrabajador >= cantidadTrabajadores || strcmp(trabajadores[indiceTrabajador], "-") == 0)
+        {
+            printf("No se selecciono un trabajador valido para eliminar.\n");
+            return;
+        }
+
+        trabajadores[indiceTrabajador][0] = '-';
+        trabajadores[indiceTrabajador][1] = '\0';
+        claves[indiceTrabajador] = 0;
+        salarios[indiceTrabajador] = 0.0f;
+        printf("\n--Eliminar un trabajador--\n");
+        printf("Trabajador eliminado correctamente.\n");
+    }
+    else if (opMenu == 'E' || opMenu == 'e')
+    {
+        if (indiceTrabajador < 0 || (size_t)indiceTrabajador >= cantidadTrabajadores ||
+            strcmp(trabajadores[indiceTrabajador], "-") == 0)
+        {
+            printf("No se selecciono un trabajador valido para modificar.\n");
+            return;
+        }
+
+        printf("\n--Modificar un trabajador--\n");
+        int caracter;
+        char mod;
+        printf("\n¿ Que desea modificar ?\n");
+        printf("Nombre (N)\nClave(C)\nSalario(S)");
+        if (scanf(" %c", &mod) != 1)
+        {
+            printf("No se pudo leer la opcion de modificacion.\n");
+            return;
+        }
+
+        int modificacionRealizada = 0;
+        switch (mod)
+        {
+        case 'N':
+        case 'n':
+        {
+            while ((caracter = getchar()) != '\n' && caracter != EOF)
+            {
+            }
+
+            char nombreNuevo[70];
+            printf("Ingrese el nuevo nombre: ");
+            if (fgets(nombreNuevo, sizeof(nombreNuevo), stdin) == NULL)
+            {
+                printf("No se pudo leer el nombre.\n");
+                return;
+            }
+
+            size_t longitudNombre = strcspn(nombreNuevo, "\n");
+            if (nombreNuevo[longitudNombre] == '\n')
+            {
+                nombreNuevo[longitudNombre] = '\0';
+            }
+            else
+            {
+                int caracterSiguiente = getchar();
+                if (caracterSiguiente != '\n' && caracterSiguiente != EOF)
+                {
+                    while ((caracter = getchar()) != '\n' && caracter != EOF)
+                    {
+                    }
+                    printf("El nombre ingresado es demasiado largo.\n");
+                    return;
+                }
+            }
+
+            if (nombreNuevo[0] == '\0' || strcmp(nombreNuevo, "-") == 0)
+            {
+                printf("Ingrese un nombre valido.\n");
+                return;
+            }
+            strcpy(trabajadores[indiceTrabajador], nombreNuevo);
+            modificacionRealizada = 1;
+            break;
+        }
+        case 'C':
+        case 'c':
+        {
+            int claveNueva;
+            printf("Ingrese la clave: ");
+            if (scanf("%d", &claveNueva) != 1)
+            {
+                while ((caracter = getchar()) != '\n' && caracter != EOF)
+                {
+                }
+                printf("No se pudo leer la clave.\n");
+                return;
+            }
+            claves[indiceTrabajador] = claveNueva;
+            modificacionRealizada = 1;
+            break;
+        }
+        case 'S':
+        case 's':
+        {
+            float salarioNuevo;
+            printf("Ingrese el salario: ");
+            if (scanf("%f", &salarioNuevo) != 1)
+            {
+                while ((caracter = getchar()) != '\n' && caracter != EOF)
+                {
+                }
+                printf("No se pudo leer el salario.\n");
+                return;
+            }
+            salarios[indiceTrabajador] = salarioNuevo;
+            modificacionRealizada = 1;
+            break;
+        }
+        default:
+            printf("Opcion de modificacion no valida.\n");
+            return;
+        }
+
+        if (modificacionRealizada)
+        {
+            printf("Trabajador modificado correctamente.\n");
+        }
+    }
+    else
+        printf("Opcion de control no valida.\n");
 }
 
 void mostrarMenu()
@@ -168,16 +376,14 @@ int main()
 
     char opcionMenu;
 
-    const char nombres[][30] = {"Axel", "Diego", "Rubas", "Dante", "Omar", "Dafne", "Beatriz", "Lucía", "Sofía",
-                                "Paula", "Daniela", "Carla", "Lucas", "Pablo", "Leonardo", "Manuel", "Adrián", "Claudia", "Valeria", "Yaretzy"};
+    const char nombres[][30] = {"Axel", "Diego", "Rubas", "Dante", "Omar", "Dafne", "Beatriz", "Lucía", "Sofía", "Paula", "Daniela", "Carla", "Lucas", "Pablo", "Leonardo", "Manuel", "Adrián", "Claudia", "Valeria", "Yaretzy"};
 
-    const char apellidos[][30] = {"Gonzalez", "Martinez", "Gimenez", "Duarte", "Herrera", "Cabrera", "Macias", "Torres",
-                                  "Muñoz", "Diaz", "Perez", "Fuentes", "Vega", "Silva", "Márquez", "Sanchez", "Ortiz", "Campos",
-                                  "Espinoza", "Gutiérrez", "Mares", "Arechar"};
+    const char apellidos[][30] = {"Gonzalez", "Martinez", "Gimenez", "Duarte", "Herrera", "Cabrera", "Macias", "Torres", "Muñoz", "Diaz", "Perez", "Fuentes", "Vega", "Silva", "Márquez", "Sanchez", "Ortiz", "Campos", "Espinoza", "Gutiérrez", "Mares", "Arechar"};
 
     char trabajadores[10][70];
     int claves[10];
     float salarios[10];
+    int trabajador;
 
     if (generarTrabajador(nombres, sizeof(nombres) / sizeof(nombres[0]), apellidos, sizeof(apellidos) / sizeof(apellidos[0]), trabajadores, claves, salarios) != 0)
         return 1;
@@ -192,6 +398,7 @@ int main()
         {
         case 'A':
         case 'a':
+        {
             for (size_t i = 0; i < 10; i++)
             {
                 printf("\nTrabajador %zu: %s\n", i + 1, trabajadores[i]);
@@ -199,26 +406,55 @@ int main()
                 printf("Clave / ID: %d\n", claves[i]);
             }
             break;
+        }
         case 'B':
         case 'b':
+        {
             buscarRegistro(trabajadores, claves, salarios, 10);
             break;
+        }
         case 'C':
         case 'c':
-            /* code */
+        {
+            trabajador = -1;
+            for (size_t i = 0; i < 10; i++)
+            {
+                if (strcmp(trabajadores[i], "-") == 0)
+                {
+                    trabajador = (int)i;
+                    break;
+                }
+            }
+            if (trabajador == -1)
+            {
+                printf("No se puede agregar un trabajador: todos los espacios estan ocupados.\n");
+            }
+            else
+            {
+                controlTrabajador(trabajadores, claves, salarios, 10, trabajador, opcionMenu);
+            }
             break;
+        }
         case 'D':
         case 'd':
-            /* code */
+        {
+            trabajador = buscarRegistro(trabajadores, claves, salarios, 10);
+            controlTrabajador(trabajadores, claves, salarios, 10, trabajador, opcionMenu);
             break;
+        }
         case 'E':
         case 'e':
-            /* code */
+        {
+            trabajador = buscarRegistro(trabajadores, claves, salarios, 10);
+            controlTrabajador(trabajadores, claves, salarios, 10, trabajador, opcionMenu);
             break;
+        }
         case 'F':
         case 'f':
+        {
             printf("Has salido del programa");
             break;
+        }
         default:
             break;
         }
