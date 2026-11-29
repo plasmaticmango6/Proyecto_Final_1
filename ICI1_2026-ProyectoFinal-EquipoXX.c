@@ -29,7 +29,6 @@ git pull*/
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
-#include <ctype.h>
 #include <string.h>
 
 // el locale y el windows es para los acentos, depende de en que sistema operativo esten usando usen locale o windows
