@@ -30,6 +30,7 @@ git pull*/
 #include <stdlib.h>
 #include <time.h>
 #include <string.h>
+#include <ctype.h>
 
 // el locale y el windows es para los acentos, depende de en que sistema operativo esten usando usen locale o windows
 // #include <locale.h>
@@ -51,6 +52,20 @@ void gotoxy(int x, int y)
         return;
 
     printf("\033[%d;%dH", y, x);
+}
+
+// Compara dos cadenas ignorando mayusculas/minusculas.
+// Retorna 1 si son iguales, 0 si no.
+int compararSinMayusculas(const char *a, const char *b)
+{
+    while (*a && *b)
+    {
+        if (tolower((unsigned char)*a) != tolower((unsigned char)*b))
+            return 0;
+        a++;
+        b++;
+    }
+    return *a == '\0' && *b == '\0';
 }
 
 int generarNombre(char resultado[], size_t capacidadResultado, const char nombres[][30], size_t cantidadNombres, const char apellidos[][30], size_t cantidadApellidos)
@@ -116,6 +131,7 @@ int buscarRegistro(const char trabajadores[][70], const int claves[], const floa
     size_t coincidencias = 0;
     do
     {
+        coincidencias = 0;
         if (tipoBusqueda == 'N' || tipoBusqueda == 'n')
         {
             char nombreBuscado[70];
@@ -220,6 +236,17 @@ void controlTrabajador(char trabajadores[][70], int claves[], float salarios[], 
             return;
         }
 
+        // Rechazar nombre duplicado
+        for (size_t i = 0; i < cantidadTrabajadores; i++) 
+        {
+            if (strcmp(trabajadores[i], "-") != 0 &&
+                compararSinMayusculas(trabajadores[i], nombreNuevo))
+            {
+                printf(ROJO "El nombre ya está registrado para otro trabajador.\n" REINICIAR_COLOR);
+                return;
+            }
+        }
+
         int claveNueva;
         printf(AMARILLO "Ingrese la clave: " REINICIAR_COLOR);
         if (scanf("%d", &claveNueva) != 1)
@@ -229,6 +256,16 @@ void controlTrabajador(char trabajadores[][70], int claves[], float salarios[], 
             }
             printf(ROJO "No se pudo leer la clave.\n" REINICIAR_COLOR);
             return;
+        }
+
+        // Rechazar clave duplicada
+        for (size_t i = 0; i < cantidadTrabajadores; i++)
+        {
+            if (strcmp(trabajadores[i], "-") != 0 && claves[i] == claveNueva)
+            {
+                printf(ROJO "La clave ya está registrada para otro trabajador.\n" REINICIAR_COLOR);
+                return;
+            }
         }
 
         float salarioNuevo;
@@ -281,109 +318,110 @@ void controlTrabajador(char trabajadores[][70], int claves[], float salarios[], 
             return;
         }
 
-        int modificacionRealizada = 0;
-        do
+        /*
+         * El cuerpo de este do-while se ejecuta exactamente una vez
+         * Dentro del bucle no hay ninguna relectura de mod.
+         *
+         * CORRECIONES
+         * - Se elimino el do…while (nunca se repetia: `mod` solo se lee una vez).
+         * - Se elimino la bandera `modificacionRealizada` (era código muerto).
+         * - El mensaje de exito se imprime dentro de cada case valido.
+         * - El default usa break en lugar de return  */
+        
+switch (mod)
         {
-            switch (mod)
+        case 'N':
+        case 'n':
+        {
+            while ((caracter = getchar()) != '\n' && caracter != EOF)
             {
-            case 'N':
-            case 'n':
+            }
+
+            char nombreNuevo[70];
+            printf(AMARILLO "Ingrese el nuevo nombre: " REINICIAR_COLOR);
+            if (fgets(nombreNuevo, sizeof(nombreNuevo), stdin) == NULL)
+            {
+                printf(ROJO "No se pudo leer el nombre.\n" REINICIAR_COLOR);
+                return;
+            }
+
+            size_t longitudNombre = strcspn(nombreNuevo, "\n");
+            if (nombreNuevo[longitudNombre] == '\n')
+            {
+                nombreNuevo[longitudNombre] = '\0';
+            }
+            else
+            {
+                int caracterSiguiente = getchar();
+                if (caracterSiguiente != '\n' && caracterSiguiente != EOF)
+                {
+                    while ((caracter = getchar()) != '\n' && caracter != EOF)
+                    {
+                    }
+                    printf(ROJO "El nombre ingresado es demasiado largo.\n" REINICIAR_COLOR);
+                    return;
+                }
+            }
+
+            if (nombreNuevo[0] == '\0' || strcmp(nombreNuevo, "-") == 0)
+            {
+                printf(ROJO "Ingrese un nombre valido.\n" REINICIAR_COLOR);
+                return;
+            }
+            strcpy(trabajadores[indiceTrabajador], nombreNuevo);
+            printf(VERDE "Trabajador modificado correctamente.\n" REINICIAR_COLOR);
+            break;
+        }
+        case 'C':
+        case 'c':
+        {
+            int claveNueva;
+            printf(AMARILLO "Ingrese la clave: " REINICIAR_COLOR);
+            if (scanf("%d", &claveNueva) != 1)
             {
                 while ((caracter = getchar()) != '\n' && caracter != EOF)
                 {
                 }
-
-                char nombreNuevo[70];
-                printf(AMARILLO "Ingrese el nuevo nombre: " REINICIAR_COLOR);
-                if (fgets(nombreNuevo, sizeof(nombreNuevo), stdin) == NULL)
-                {
-                    printf(ROJO "No se pudo leer el nombre.\n" REINICIAR_COLOR);
-                    return;
-                }
-
-                size_t longitudNombre = strcspn(nombreNuevo, "\n");
-                if (nombreNuevo[longitudNombre] == '\n')
-                {
-                    nombreNuevo[longitudNombre] = '\0';
-                }
-                else
-                {
-                    int caracterSiguiente = getchar();
-                    if (caracterSiguiente != '\n' && caracterSiguiente != EOF)
-                    {
-                        while ((caracter = getchar()) != '\n' && caracter != EOF)
-                        {
-                        }
-                        printf(ROJO "El nombre ingresado es demasiado largo.\n" REINICIAR_COLOR);
-                        return;
-                    }
-                }
-
-                if (nombreNuevo[0] == '\0' || strcmp(nombreNuevo, "-") == 0)
-                {
-                    printf(ROJO "Ingrese un nombre valido.\n" REINICIAR_COLOR);
-                    return;
-                }
-                strcpy(trabajadores[indiceTrabajador], nombreNuevo);
-                modificacionRealizada = 1;
-                break;
-            }
-            case 'C':
-            case 'c':
-            {
-                int claveNueva;
-                printf(AMARILLO "Ingrese la clave: " REINICIAR_COLOR);
-                if (scanf("%d", &claveNueva) != 1)
-                {
-                    while ((caracter = getchar()) != '\n' && caracter != EOF)
-                    {
-                    }
-                    printf(ROJO "No se pudo leer la clave.\n" REINICIAR_COLOR);
-                    return;
-                }
-
-                for (size_t i = 0; i < cantidadTrabajadores; i++)
-                {
-                    if (i != (size_t)indiceTrabajador &&
-                        strcmp(trabajadores[i], "-") != 0 &&
-                        claves[i] == claveNueva)
-                    {
-                        printf(ROJO "La clave ya esta registrada para otro trabajador.\n" REINICIAR_COLOR);
-                        return;
-                    }
-                }
-
-                claves[indiceTrabajador] = claveNueva;
-                modificacionRealizada = 1;
-                break;
-            }
-            case 'S':
-            case 's':
-            {
-                float salarioNuevo;
-                printf(AMARILLO "Ingrese el salario: " REINICIAR_COLOR);
-                if (scanf("%f", &salarioNuevo) != 1)
-                {
-                    while ((caracter = getchar()) != '\n' && caracter != EOF)
-                    {
-                    }
-                    printf(ROJO "No se pudo leer el salario.\n" REINICIAR_COLOR);
-                    return;
-                }
-                salarios[indiceTrabajador] = salarioNuevo;
-                modificacionRealizada = 1;
-                break;
-            }
-            default:
-                printf(ROJO "Opcion de modificacion no valida.\n" REINICIAR_COLOR);
+                printf(ROJO "No se pudo leer la clave.\n" REINICIAR_COLOR);
                 return;
             }
 
-            if (modificacionRealizada)
+            for (size_t i = 0; i < cantidadTrabajadores; i++)
             {
-                printf(VERDE "Trabajador modificado correctamente.\n" REINICIAR_COLOR);
+                if (i != (size_t)indiceTrabajador &&
+                    strcmp(trabajadores[i], "-") != 0 &&
+                    claves[i] == claveNueva)
+                {
+                    printf(ROJO "La clave ya esta registrada para otro trabajador.\n" REINICIAR_COLOR);
+                    return;
+                }
             }
-        } while (modificacionRealizada != 1);
+
+            claves[indiceTrabajador] = claveNueva;
+            printf(VERDE "Trabajador modificado correctamente.\n" REINICIAR_COLOR);
+            break;
+        }
+        case 'S':
+        case 's':
+        {
+            float salarioNuevo;
+            printf(AMARILLO "Ingrese el salario: " REINICIAR_COLOR);
+            if (scanf("%f", &salarioNuevo) != 1)
+            {
+                while ((caracter = getchar()) != '\n' && caracter != EOF)
+                {
+                }
+                printf(ROJO "No se pudo leer el salario.\n" REINICIAR_COLOR);
+                return;
+            }
+            salarios[indiceTrabajador] = salarioNuevo;
+            printf(VERDE "Trabajador modificado correctamente.\n" REINICIAR_COLOR);
+            break;
+        }
+        default:
+            printf(ROJO "Opcion de modificacion no valida.\n" REINICIAR_COLOR);
+            break;
+        }
     }
     else
         printf(ROJO "Opcion de control no valida.\n" REINICIAR_COLOR);
